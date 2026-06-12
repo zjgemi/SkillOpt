@@ -1,0 +1,31 @@
+_base_: ../../../configs/_base_/default.yaml
+
+model:
+  reasoning_effort: medium
+
+train:
+  train_size: 115
+  batch_size: 4
+  accumulation: 1
+
+gradient:
+  minibatch_size: 8
+  merge_batch_size: 8
+
+optimizer:
+  learning_rate: 4
+
+evaluation:
+  sel_env_num: 0
+  test_env_num: 0
+
+env:
+  name: scientifictools
+  skill_init: initial.md
+  split_mode: split_dir
+  split_dir: /personal/sp2/qwen_trajs/cc_deepseek_1w/sampled_data
+  data_path: ""
+  split_output_dir: ""
+  workers: 4
+  exec_timeout: 36000
+  limit: 0

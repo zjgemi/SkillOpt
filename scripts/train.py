@@ -93,6 +93,11 @@ def _register_builtins() -> None:
         _ENV_REGISTRY["swebench"] = SWEBenchAdapter
     except ImportError:
         pass
+    try:
+        from skillopt.envs.scientifictools.adapter import ScientificToolsAdapter
+        _ENV_REGISTRY["scientifictools"] = ScientificToolsAdapter
+    except ImportError:
+        pass
 
 
 def get_adapter(cfg: dict):

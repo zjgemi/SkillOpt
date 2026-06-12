@@ -353,7 +353,40 @@ def render_pipeline_html(active_stage: str = "") -> str:
     return html
 
 
-# ─── Gradio UI ──────────────────────────────────────────────────────────────
+# ─── Score History Visualization ──────────────────────────────────────────────
+
+def discover_histories() -> list[str]:
+    """Find all history.json files under outputs/."""
+    pattern = str(PROJECT_ROOT / "outputs" / "*" / "history.json")
+    return sorted(glob.glob(pattern))
+
+
+def load_history(path: str) -> list[dict]:
+    """Load a single history.json file."""
+    with open(path) as f:
+        return json.load(f)
+
+
+def build_score_dataframe(selected_paths: list[str]) -> "pd.DataFrame":
+    """Build a tidy DataFrame for gr.LinePlot from selected history files."""
+    import pandas as pd
+    rows = []
+    for path in selected_paths:
+        try:
+            records = load_history(path)
+        except Exception:
+            continue
+        exp_name = Path(path).parent.name
+        if len(exp_name) > 60:
+            exp_name = exp_name[:57] + "..."
+        for r in records:
+            rows.append({
+                "experiment": exp_name,
+                "step": r["step"],
+                "current_score": r["current_score"],
+                "accepted": "accept" in r.get("action", ""),
+            })
+    return pd.DataFrame(rows)
 
 def build_ui():
     configs = discover_configs()
@@ -472,7 +505,41 @@ def build_ui():
                     outputs=[pipeline_html, progress_html, log_html],
                 )
 
-            # ── Tab 3: Results ───────────────────────────────────────
+            # ── Tab 3: Score History ───────────────────────────────────
+            with gr.Tab("📈 Score History"):
+                with gr.Row():
+                    with gr.Column(scale=1):
+                        scan_histories_btn = gr.Button("🔍 Scan Experiments", variant="primary")
+                        experiment_checklist = gr.CheckboxGroup(
+                            label="Select Experiments",
+                            choices=[],
+                        )
+                    with gr.Column(scale=2):
+                        score_plot = gr.LinePlot(
+                            label="Score Progression",
+                            x="step",
+                            y="current_score",
+                            color="experiment",
+                            title="Score vs Step",
+                            x_title="Step",
+                            y_title="Current Score",
+                        )
+
+                def on_scan_histories():
+                    paths = discover_histories()
+                    choices = []
+                    for p in paths:
+                        name = Path(p).parent.name
+                        choices.append((name if len(name) <= 60 else name[:57] + "...", p))
+                    return gr.update(choices=choices)
+
+                def on_plot(selected):
+                    return build_score_dataframe(selected)
+
+                scan_histories_btn.click(on_scan_histories, outputs=experiment_checklist)
+                experiment_checklist.change(on_plot, experiment_checklist, score_plot)
+
+            # ── Tab 4: Results ───────────────────────────────────────
             with gr.Tab("📈 Results"):
                 gr.Markdown("### Output Explorer")
                 output_dir = gr.Textbox(
