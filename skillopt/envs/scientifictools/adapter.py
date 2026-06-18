@@ -126,7 +126,7 @@ class ScientificToolsAdapter(EnvAdapter):
             skill_content=skill_content,
             max_turns=self.max_turns,
             max_completion_tokens=self.max_completion_tokens,
-            max_api_workers=self.workers,
+            max_workers=self.workers,
             exec_timeout=self.exec_timeout,
             diagnostic_mode=kwargs.get("diagnostic_mode", False),
             diagnostic_instruction=kwargs.get("diagnostic_instruction", ""),

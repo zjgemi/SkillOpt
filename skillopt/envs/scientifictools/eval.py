@@ -165,6 +165,26 @@ def generate_claude_code_settings(workdir="."):
           "hasCompletedOnboarding": True,
           "model": "qwen3.7-plus"
         }
+    elif claude_code_model == "qwen3.6-flash":
+        settings = {
+          "autoUpdatesChannel": "latest",
+          "effortLevel": "low",
+          "env": {
+            "ANTHROPIC_AUTH_TOKEN": os.getenv("DASHSCOPE_API_KEY"),
+            "ANTHROPIC_BASE_URL": "https://dashscope.aliyuncs.com/apps/anthropic",
+            "ANTHROPIC_DEFAULT_HAIKU_MODEL": "qwen3.6-flash",
+            "ANTHROPIC_DEFAULT_OPUS_MODEL": "qwen3.6-flash",
+            "ANTHROPIC_DEFAULT_SONNET_MODEL": "qwen3.6-flash",
+            "ANTHROPIC_MODEL": "qwen3.6-flash",
+            "ANTHROPIC_REASONING_MODEL": "qwen3.6-flash",
+            "API_TIMEOUT_MS": "300000",
+            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+            "CLAUDE_CODE_PLANNER_MODEL": "qwen3.6-flash",
+            "CLAUDE_CODE_SOLVER_MODEL": "qwen3.6-flash"
+          },
+          "hasCompletedOnboarding": True,
+          "model": "qwen3.6-flash"
+        }
     else:
         raise ValueError(f"Unsupported Claude code model '{claude_code_model}'")
     os.makedirs(f"{workdir}/.claude", exist_ok=True)

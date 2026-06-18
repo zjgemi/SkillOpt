@@ -4,8 +4,8 @@ model:
   reasoning_effort: medium
 
 train:
-  train_size: 115
-  batch_size: 4
+  train_size: 0
+  batch_size: 115
   accumulation: 1
 
 gradient:
@@ -16,16 +16,16 @@ optimizer:
   learning_rate: 4
 
 evaluation:
-  sel_env_num: 0
-  test_env_num: 0
+  sel_env_num: 115
+  test_env_num: 115
 
 env:
   name: scientifictools
   skill_init: initial.md
   split_mode: split_dir
-  split_dir: /personal/sp2/qwen_trajs/cc_deepseek_1w/sampled_data
+  split_dir: /personal/sp2/qwen_trajs/cc_deepseek_1w/split_data
   data_path: ""
   split_output_dir: ""
-  workers: 4
+  workers: 8
   exec_timeout: 36000
   limit: 0

@@ -120,7 +120,7 @@ def process_single_task(item, skill_content, out_dir, project_id, timeout) -> di
         )
 
         # 2. 创建沙盒（带重试）
-        max_sandbox_retries = 10
+        max_sandbox_retries = 30
         last_sandbox_error = None
         for sandbox_attempt in range(1, max_sandbox_retries + 1):
             try:
@@ -166,8 +166,9 @@ def process_single_task(item, skill_content, out_dir, project_id, timeout) -> di
         manager.download_file(f"/tmp/workspace/eval.tar", f"{problem_dir}/eval.tar", binary=True)
 
         # 解压
-        import subprocess
-        subprocess.run(["tar", "-xf", f"{problem_dir}/eval.tar", "-C", problem_dir], check=True)
+        import tarfile
+        with tarfile.open(f"{problem_dir}/eval.tar", "r") as tf:
+            tf.extractall(path=problem_dir)
 
         # 复制对话内容
         os.makedirs(f"{out_dir}/predictions/{problem_id}", exist_ok=True)
@@ -227,11 +228,11 @@ def process_single_task(item, skill_content, out_dir, project_id, timeout) -> di
             except Exception as e:
                 print(f"⚠ {problem_id}: 关闭沙盒失败 - {e}", file=sys.stderr)
 
-        # 删除模板
-        try:
-            manager.delete_template(template_name)
-        except Exception as e:
-            print(f"⚠ {problem_id}: 删除模板失败 - {e}", file=sys.stderr)
+        # # 删除模板
+        # try:
+        #     manager.delete_template(template_name)
+        # except Exception as e:
+        #     print(f"⚠ {problem_id}: 删除模板失败 - {e}", file=sys.stderr)
 
     with open(f"{problem_dir}/result.json", "w") as f:
         json.dump(result, f, indent=4)

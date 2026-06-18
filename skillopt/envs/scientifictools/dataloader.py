@@ -7,6 +7,7 @@ from __future__ import annotations
 import glob
 import json
 import os
+import random
 
 from skillopt.datasets.base import SplitDataLoader
 
@@ -39,5 +40,7 @@ class ScientificToolsDataLoader(SplitDataLoader):
         with open(os.path.join(split_path, "images.json"), "r") as f:
             images = json.load(f)
         log_files = glob.glob(f"{split_path}/*/raw/*/*/log.json")
-        return [_normalize_item(log_file, images) for log_file in log_files]
+        items = [_normalize_item(log_file, images) for log_file in log_files]
+        random.shuffle(items)
+        return items
 
